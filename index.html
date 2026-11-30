@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LACE // URBAN LIFESTYLE & STREETWEAR 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./Interfaz/styles.css" />
+</head>
+<body>
+  <div class="announcement-bar">
+    <span>DROP 04 // COLECCIÓN URBANA 2026</span>
+    <span>•</span>
+    <span>ENVÍO GRATIS DESDE $1,299 MXN</span>
+    <span>•</span>
+    <span>SILUETAS BOXY &amp; TECH-UTILITY</span>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand-logo" id="logoReset">LACE<span class="logo-dot">.</span></a>
+
+      <nav class="nav-links" id="categoryFilters">
+        <button class="filter-btn active" data-category="all">Todo</button>
+        <button class="filter-btn" data-category="Tops & Hoodies">Tops &amp; Hoodies</button>
+        <button class="filter-btn" data-category="Cargo & Denim">Cargo &amp; Denim</button>
+        <button class="filter-btn" data-category="Outerwear">Outerwear</button>
+        <button class="filter-btn" data-category="Accesorios">Accesorios</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Buscar drop, cargo, boxy..." aria-label="Buscar prenda" />
+        </div>
+        <button class="cart-trigger" id="openCartBtn" aria-label="Abrir bolsa">
+          <span>BAG</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-tag-row">
+        <span class="tech-badge">SEASON // 2026</span>
+        <span class="tech-badge outline">UNISEX STREET ARCHIVE</span>
+      </div>
+      <h1 class="hero-title">SILUETAS BOXY.<br />CULTURA DE CALLE.</h1>
+      <p class="hero-subtitle">
+        Cortes amplios, tejidos pesados de alto gramaje y estética utilitaria diseñada para el ritmo urbano actual.
+      </p>
+      <div class="hero-cta-group">
+        <a href="#catalogo" class="btn-primary">Explorar Drop 2026</a>
+        <a href="#looks-2026" class="btn-secondary">Ver Looks Completos</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="looks-section" id="looks-2026">
+    <div class="section-header-block">
+      <div>
+        <span class="mono-label">STYLING // CURADURÍA 2026</span>
+        <h2 class="section-title">LOOKS DE TEMPORADA</h2>
+      </div>
+      <p class="section-meta">Combinaciones armadas listas para llevar. Agrega el outfit completo con un clic.</p>
+    </div>
+
+    <div class="looks-grid" id="looksGrid"></div>
+  </section>
+
+  <main class="catalog-section" id="catalogo">
+    <div class="catalog-header">
+      <div>
+        <span class="mono-label">ARCHIVO // PIEZAS DISPONIBLES</span>
+        <h2 class="section-title" id="catalogHeading">TODO EL DROP 2026</h2>
+        <p class="section-meta" id="productCounter">Cargando prendas...</p>
+      </div>
+      <div class="sort-control">
+        <label for="sortSelect">ORDENAR:</label>
+        <select id="sortSelect">
+          <option value="featured">Destacados 2026</option>
+          <option value="price-asc">Precio: menor a mayor</option>
+          <option value="price-desc">Precio: mayor a menor</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="products-grid" id="productsGrid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" aria-label="Cerrar">&times;</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <span class="mono-label">CHECKOUT // LACE</span>
+        <h3>TU BOLSA</h3>
+      </div>
+      <button class="modal-close" id="closeCartBtn" aria-label="Cerrar bolsa">&times;</button>
+    </div>
+
+    <div class="drawer-items" id="cartItemsContainer"></div>
+
+    <div class="drawer-footer" id="cartFooter">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">$0 MXN</span>
+      </div>
+      <div class="summary-row">
+        <span>Envío Express</span>
+        <span id="cartShipping">$0 MXN</span>
+      </div>
+      <div class="summary-row total">
+        <span>TOTAL</span>
+        <span id="cartTotal">$0 MXN</span>
+      </div>
+
+      <form id="checkoutForm" class="checkout-form">
+        <input type="text" id="customerName" placeholder="Nombre completo" required />
+        <input type="email" id="customerEmail" placeholder="Correo electrónico" required />
+        <button type="submit" class="btn-primary full-width">Confirmar Pedido</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="toast" id="toastNotification"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-logo">LACE<span class="logo-dot">.</span></span>
+        <p>Urban Lifestyle &amp; Contemporary Streetwear. Colección Digital 2026.</p>
+      </div>
+      <div class="footer-links">
+        <span class="mono-label">INFO // SOPORTE</span>
+        <span>Guía de Fit Oversize &amp; Boxy</span>
+        <span>Envíos Nacionales 24-48h</span>
+        <span>Cambios y Devoluciones</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 LACE URBAN STUDIO // TODOS LOS DERECHOS RESERVADOS.
+    </div>
+  </footer>
+
+  <script src="./Frontend/api.js"></script>
+  <script src="./Frontend/cart.js"></script>
+  <script src="./Frontend/app.js"></script>
+</body>
+</html>
