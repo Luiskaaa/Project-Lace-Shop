@@ -8,11 +8,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Referencias DOM
   const productsGrid = document.getElementById('productsGrid');
+  const looksGrid = document.getElementById('looksGrid');
   const productCounter = document.getElementById('productCounter');
   const catalogHeading = document.getElementById('catalogHeading');
   const searchInput = document.getElementById('searchInput');
   const sortSelect = document.getElementById('sortSelect');
   const categoryButtons = document.querySelectorAll('.filter-btn');
+  const logoReset = document.getElementById('logoReset');
 
   // Carrito DOM
   const cartDrawer = document.getElementById('cartDrawer');
@@ -34,11 +36,58 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const formatMXN = (amount) => `$${amount.toLocaleString('es-MX')} MXN`;
 
+  // Imagen de respaldo SVG en caso de fallo de red
+  const FALLBACK_IMG =
+    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='800' viewBox='0 0 600 800'><rect fill='%2316161A' width='600' height='800'/><text x='50%25' y='50%25' fill='%23CCFF00' font-family='monospace' font-size='28' text-anchor='middle'>LACE // 2026</text></svg>";
+
   function showToast(message) {
     toastEl.textContent = message;
     toastEl.classList.add('show');
     clearTimeout(toastEl._timer);
-    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 3000);
+  }
+
+  function renderLooks() {
+    if (!looksGrid) return;
+    const looks = LaceAPI.getLooks();
+
+    looksGrid.innerHTML = looks
+      .map((look) => {
+        const pieces = look.productIds
+          .map((id) => allProducts.find((p) => p.id === id))
+          .filter(Boolean);
+
+        const totalLookPrice = pieces.reduce((sum, p) => sum + p.price, 0);
+
+        const piecesHTML = pieces
+          .map(
+            (p) => `
+            <li>
+              <span>+ ${p.name}</span>
+              <span>${formatMXN(p.price)}</span>
+            </li>`
+          )
+          .join('');
+
+        return `
+        <article class="look-card">
+          <div class="look-media">
+            <span class="look-code">${look.code}</span>
+            <img src="${look.image}" alt="${look.title}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
+          </div>
+          <div class="look-body">
+            <h3 class="look-title">${look.title}</h3>
+            <p class="look-vibe">${look.vibe}</p>
+            <ul class="look-pieces-list">
+              ${piecesHTML}
+            </ul>
+            <button type="button" class="add-look-btn" data-look-id="${look.id}">
+              Agregar Look Completo — ${formatMXN(totalLookPrice)}
+            </button>
+          </div>
+        </article>`;
+      })
+      .join('');
   }
 
   function getFilteredProducts() {
@@ -54,6 +103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
+          (p.fit && p.fit.toLowerCase().includes(q)) ||
           p.description.toLowerCase().includes(q)
       );
     }
@@ -70,11 +120,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderProducts() {
     const products = getFilteredProducts();
     catalogHeading.textContent =
-      activeCategory === 'all' ? 'Todas las Prendas' : `Colección ${activeCategory}`;
-    productCounter.textContent = `${products.length} ${products.length === 1 ? 'artículo disponible' : 'artículos disponibles'}`;
+      activeCategory === 'all' ? 'TODO EL DROP 2026' : activeCategory.toUpperCase();
+    productCounter.textContent = `${products.length} ${products.length === 1 ? 'pieza en archivo' : 'piezas en archivo'}`;
 
     if (products.length === 0) {
-      productsGrid.innerHTML = `<p style="grid-column: 1/-1; color: var(--text-muted); padding: 2rem 0;">No se encontraron prendas con ese criterio de búsqueda.</p>`;
+      productsGrid.innerHTML = `<p style="grid-column: 1/-1; color: var(--text-muted); padding: 2rem 0;">No hay prendas que coincidan con ese filtro.</p>`;
       return;
     }
 
@@ -101,7 +151,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         <article class="product-card">
           <div class="product-image-wrap" data-action="open-modal" data-id="${product.id}">
             ${product.tag ? `<span class="product-tag">${product.tag}</span>` : ''}
-            <img src="${product.image}" alt="${product.name}" loading="lazy" />
+            ${product.fit ? `<span class="product-fit-badge">${product.fit}</span>` : ''}
+            <img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
           </div>
           <div class="product-info">
             <span class="product-category">${product.category}</span>
@@ -109,7 +160,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <p class="product-price">${formatMXN(product.price)}</p>
             <div class="size-selector">${sizeButtons}</div>
             <button type="button" class="add-to-cart-btn" data-action="add-cart" data-id="${product.id}">
-              Agregar a la bolsa
+              + Agregar a Bolsa
             </button>
           </div>
         </article>`;
@@ -125,13 +176,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     modalBody.innerHTML = `
       <div class="modal-grid">
-        <img src="${product.image}" alt="${product.name}" />
+        <img src="${product.image}" alt="${product.name}" onerror="this.src='${FALLBACK_IMG}'" />
         <div class="modal-details">
-          <span class="product-category">${product.category} • ${product.tag || 'Colección 2026'}</span>
+          <span class="mono-label">${product.category} // ${product.fit || 'URBAN FIT'}</span>
           <h2>${product.name}</h2>
           <p class="product-price" style="font-size: 1.2rem;">${formatMXN(product.price)}</p>
           <p class="modal-desc">${product.description}</p>
-          <p style="font-size: 0.8rem; margin-bottom: 0.5rem; font-weight: 600;">Talla seleccionada: <strong id="modalSelectedSize">${currentSize}</strong></p>
+          <p style="font-family: var(--font-mono); font-size: 0.78rem; margin-bottom: 0.5rem;">
+            TALLA SELECCIONADA: <strong id="modalSelectedSize" style="color: var(--accent);">${currentSize}</strong>
+          </p>
           <div class="size-selector" style="margin-bottom: 1.5rem;">
             ${product.sizes
               .map(
@@ -143,7 +196,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               .join('')}
           </div>
           <button type="button" class="btn-primary full-width" id="modalAddBtn">
-            Agregar a la bolsa — ${formatMXN(product.price)}
+            Agregar a la Bolsa — ${formatMXN(product.price)}
           </button>
         </div>
       </div>
@@ -165,7 +218,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       cart.addItem(product, size);
       renderCart();
       productModal.classList.remove('open');
-      showToast(`"${product.name}" (${size}) agregado a tu bolsa.`);
+      showToast(`+ ${product.name} (${size}) en bolsa`);
     });
 
     productModal.classList.add('open');
@@ -179,7 +232,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     cartTotal.textContent = formatMXN(cart.getTotal());
 
     if (cart.items.length === 0) {
-      cartItemsContainer.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Tu bolsa está vacía.<br>Explora la colección para agregar prendas.</p>`;
+      cartItemsContainer.innerHTML = `<p style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.82rem; text-align: center; margin-top: 3rem;">[ BOLSA VACÍA ]<br><br>Explora el Drop 2026 o agrega un Look completo.</p>`;
       return;
     }
 
@@ -187,15 +240,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       .map(
         (item) => `
         <div class="cart-item">
-          <img src="${item.image}" alt="${item.name}" />
+          <img src="${item.image}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'" />
           <div class="cart-item-info">
             <div class="cart-item-title">${item.name}</div>
-            <div class="cart-item-meta">Talla: ${item.size} • ${formatMXN(item.price)}</div>
+            <div class="cart-item-meta">TALLA: ${item.size} // ${formatMXN(item.price)}</div>
             <div class="qty-controls">
               <button class="qty-btn" data-cart-action="dec" data-key="${item.key}">-</button>
-              <span>${item.quantity}</span>
+              <span style="font-family: var(--font-mono); font-size: 0.85rem;">${item.quantity}</span>
               <button class="qty-btn" data-cart-action="inc" data-key="${item.key}">+</button>
-              <button class="remove-btn" data-cart-action="remove" data-key="${item.key}">Eliminar</button>
+              <button class="remove-btn" data-cart-action="remove" data-key="${item.key}">Quitar</button>
             </div>
           </div>
         </div>`
@@ -207,6 +260,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     cartDrawer.classList.toggle('open', open);
     cartBackdrop.classList.toggle('open', open);
     cartDrawer.setAttribute('aria-hidden', String(!open));
+  }
+
+  // Evento para agregar Look completo
+  if (looksGrid) {
+    looksGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-look-id]');
+      if (!btn) return;
+      const look = LaceAPI.getLooks().find((l) => l.id === btn.dataset.lookId);
+      if (!look) return;
+
+      look.productIds.forEach((id) => {
+        const product = allProducts.find((p) => p.id === id);
+        if (product) {
+          const defaultSize = selectedSizes[product.id] || product.sizes[0];
+          cart.addItem(product, defaultSize);
+        }
+      });
+
+      renderCart();
+      toggleCart(true);
+      showToast(`${look.code} agregado completo a tu bolsa`);
+    });
   }
 
   // Eventos del catálogo
@@ -225,7 +300,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const size = selectedSizes[id] || product.sizes[0];
       cart.addItem(product, size);
       renderCart();
-      showToast(`"${product.name}" (${size}) agregado a tu bolsa.`);
+      showToast(`+ ${product.name} (${size}) en bolsa`);
     } else if (action === 'open-modal') {
       openProductModal(id);
     }
@@ -253,6 +328,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
+  if (logoReset) {
+    logoReset.addEventListener('click', () => {
+      activeCategory = 'all';
+      searchQuery = '';
+      searchInput.value = '';
+      categoryButtons.forEach((b) => b.classList.toggle('active', b.dataset.category === 'all'));
+      renderProducts();
+    });
+  }
+
   searchInput.addEventListener('input', (e) => {
     searchQuery = e.target.value;
     renderProducts();
@@ -275,7 +360,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   checkoutForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (cart.items.length === 0) {
-      showToast('Agrega al menos una prenda antes de finalizar.');
+      showToast('Agrega al menos una pieza antes de confirmar.');
       return;
     }
 
@@ -295,11 +380,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderCart();
     checkoutForm.reset();
     toggleCart(false);
-    showToast(`¡Pedido ${result.orderId} confirmado para ${customer.name}!`);
+    showToast(`ORDEN ${result.orderId} CONFIRMADA // ${customer.name.toUpperCase()}`);
   });
 
   // Inicialización
   allProducts = await LaceAPI.getProducts();
+  renderLooks();
   renderProducts();
   renderCart();
 });
