@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let sortBy = 'featured';
   const selectedSizes = {};
 
-  // Referencias DOM
+  // Referencias DO
   const productsGrid = document.getElementById('productsGrid');
   const looksGrid = document.getElementById('looksGrid');
   const productCounter = document.getElementById('productCounter');
