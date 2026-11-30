@@ -1,5 +1,6 @@
 const API_BASE_URL = 'http://localhost:3000/api';
 const FALLBACK_PRODUCTS = [
+  
   {
     id: 1,
     name: 'Hoodie Boxy Heavyweight 480gsm',
