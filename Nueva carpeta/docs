@@ -1,0 +1,9 @@
+# Arquitectura del Proyecto LACE
+
+## Capas del Sistema
+1. **Interfaz (`Interfaz/`)**: Estructura semántica HTML5 y sistema de diseño CSS responsivo con variables globales y diseño editorial.
+2. **Frontend (`Frontend/`)**:
+   - `api.js`: Cliente HTTP (`fetch`) con degradación elegante a catálogo local.
+   - `cart.js`: Gestión de estado del carrito persistido en `localStorage` y cálculo de envío gratuito (> $1,299 MXN).
+   - `app.js`: Renderizado dinámico del catálogo, filtrado por categoría, buscador en tiempo real, ordenamiento por precio y modales interactivos.
+3. **Backend (`backend/`)**: Servidor Express que expone los endpoints `GET /api/products`, `POST /api/orders` y `GET /api/orders`, además de servir los archivos estáticos.
